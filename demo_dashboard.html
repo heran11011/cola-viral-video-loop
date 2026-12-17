@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>内容增长与选题指挥台 · 5-Tab 起始模板（DASHBOARD_DATA 驱动）</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23141413'/%3E%3Ccircle cx='32' cy='32' r='13' fill='%23EA580C'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg:#F7F7F5;--surface:#FFFFFF;--surface-2:#F2F1ED;--ink:#141413;--ink-2:#52514E;--ink-muted:#84827D;
+      --line:#E6E4DE;--brand:#EA580C;--brand-soft:#FFF2EB;--teal:#0F766E;--teal-soft:#ECFDF5;
+      --mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;
+      --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:var(--sans);background:var(--bg);color:var(--ink);line-height:1.55;-webkit-font-smoothing:antialiased}
+    .app-shell{display:grid;grid-template-columns:248px 1fr;min-height:100vh}
+    .sidebar{background:var(--surface);border-right:1px solid var(--line);padding:22px 16px;display:flex;flex-direction:column;justify-content:space-between;position:sticky;top:0;height:100vh}
+    .brand-kicker{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--ink-muted);font-weight:700}
+    .brand-dot{width:8px;height:8px;border-radius:50%;background:var(--brand)}
+    .brand-title{font-size:17px;font-weight:800;margin-top:6px;letter-spacing:-.01em}
+    .local-pill{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:3px 10px;border-radius:999px;background:var(--brand-soft);color:var(--brand);font-family:var(--mono);font-size:11px;font-weight:700}
+    .nav-label{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;color:var(--ink-muted);margin:22px 0 8px 10px}
+    .nav{display:flex;flex-direction:column;gap:4px}
+    .nav-btn{display:flex;align-items:center;justify-content:space-between;width:100%;border:0;background:transparent;color:var(--ink-2);padding:10px 12px;border-radius:10px;cursor:pointer;font-size:13.5px;font-weight:600;transition:all .15s ease;text-align:left}
+    .nav-btn:hover{background:var(--surface-2);color:var(--ink)}
+    .nav-btn.active{background:var(--ink);color:#fff}
+    .nav-badge{font-family:var(--mono);font-size:11px;padding:1px 7px;border-radius:999px;background:rgba(20,20,19,.07);color:var(--ink-2)}
+    .nav-btn.active .nav-badge{background:rgba(255,255,255,.18);color:#fff}
+    .sidebar-note{padding:12px;border-radius:10px;background:var(--surface-2);font-size:12px;color:var(--ink-2);line-height:1.5}
+    .sidebar-note strong{color:var(--brand)}
+    .main{padding:24px 32px 60px;max-width:1240px}
+    .topbar{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:18px;flex-wrap:wrap}
+    .topbar-kicker{font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--brand);font-weight:700}
+    .topbar-title{font-size:24px;font-weight:800;letter-spacing:-.01em;margin-top:2px}
+    .panel{display:none;flex-direction:column;gap:18px}
+    .panel.active{display:flex}
+    .kpi-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+    .kpi{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+    .kpi-l{font-family:var(--mono);font-size:11px;color:var(--ink-muted);letter-spacing:.06em}
+    .kpi-v{font-family:var(--mono);font-size:26px;font-weight:800;margin:4px 0}
+    .kpi-v.orange{color:var(--brand)}
+    .kpi-s{font-size:12px;color:var(--ink-2)}
+    .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+    .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+    .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:12px}
+    .card-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+    .card-head h3{font-size:15.5px;font-weight:800}
+    .pill{display:inline-flex;align-items:center;padding:2px 9px;border-radius:999px;font-family:var(--mono);font-size:11px;font-weight:700;background:var(--surface-2);color:var(--ink-2);white-space:nowrap}
+    .pill.orange{background:var(--brand-soft);color:var(--brand)}
+    .pill.teal{background:var(--teal-soft);color:var(--teal)}
+    .pill.dark{background:var(--ink);color:#fff}
+    .filter-bar{display:flex;gap:8px;flex-wrap:wrap}
+    .filter-btn{border:1px solid var(--line);background:var(--surface);color:var(--ink-2);padding:6px 14px;border-radius:999px;font-size:12.5px;font-weight:600;cursor:pointer}
+    .filter-btn.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+    .topic-item{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--surface);display:flex;flex-direction:column;gap:7px}
+    .topic-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+    .topic-title{font-size:15px;font-weight:700}
+    .topic-desc{font-size:13px;color:var(--ink-2)}
+    table{width:100%;border-collapse:collapse;font-size:13px}
+    th{text-align:left;padding:10px 12px;background:var(--surface-2);font-family:var(--mono);font-size:11px;color:var(--ink-muted);border-bottom:1px solid var(--line)}
+    td{padding:11px 12px;border-bottom:1px solid var(--line);color:var(--ink-2)}
+    tr:last-child td{border-bottom:none}
+    td strong{color:var(--ink)}
+    .quote-card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;justify-content:space-between;gap:10px}
+    .quote-text{font-size:14.5px;font-weight:700;color:var(--ink);line-height:1.5}
+    .quote-meta{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--ink-muted);gap:8px}
+    .copy-mini{border:1px solid var(--line);background:var(--surface-2);color:var(--ink);padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:600;cursor:pointer}
+    .copy-mini:hover{border-color:var(--brand);color:var(--brand)}
+    .meme-card{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+    .meme-stage{height:130px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px;text-align:center;font-weight:900;letter-spacing:-.01em}
+    .meme-foot{padding:12px 14px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:4px}
+    .meme-name{font-size:13.5px;font-weight:700}
+    .meme-use{font-size:12px;color:var(--ink-2)}
+    @media (max-width:900px){.app-shell{grid-template-columns:1fr}.sidebar{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line)}.kpi-strip,.grid-2,.grid-3{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div>
+        <div class="brand-kicker"><span class="brand-dot"></span><span>PORCELAIN DESK · STARTER</span></div>
+        <h1 class="brand-title">内容增长与选题指挥台</h1>
+        <div class="local-pill" id="updated-pill">数据驱动 · 纯离线</div>
+        <div class="nav-label">WORKSPACE</div>
+        <nav class="nav">
+          <button class="nav-btn active" data-tab="overview"><span>01 运营总览</span><span class="nav-badge" id="badge-overview">总览</span></button>
+          <button class="nav-btn" data-tab="topics"><span>02 爆款选题库</span><span class="nav-badge" id="badge-topics">0</span></button>
+          <button class="nav-btn" data-tab="stats"><span>03 五平台数据模板</span><span class="nav-badge" id="badge-stats">0</span></button>
+          <button class="nav-btn" data-tab="playbook"><span>04 方法论与神评</span><span class="nav-badge" id="badge-playbook">0</span></button>
+          <button class="nav-btn" data-tab="memes"><span>05 梗与素材包</span><span class="nav-badge" id="badge-memes">0</span></button>
+        </nav>
+      </div>
+      <div class="sidebar-note">
+        <strong>更新方式：</strong>Cola 每次只需修改本文件脚本顶部的 <code>DASHBOARD_DATA</code> 对象，无需重写页面结构。
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <div class="topbar-kicker" id="top-kicker">TAB 01 · EXECUTIVE OVERVIEW</div>
+          <h2 class="topbar-title" id="top-title">01 运营总览</h2>
+        </div>
+        <span class="pill dark">纯本地单文件 · DASHBOARD_DATA 驱动</span>
+      </header>
+
+      <section class="panel active" id="tab-overview">
+        <div class="kpi-strip" id="overview-kpis"></div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head"><h3>今日拍板 Top 3</h3><span class="pill orange">定时任务自动更新</span></div>
+            <div id="overview-top3" style="display:flex;flex-direction:column;gap:10px"></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3>4 步闭环运转状态</h3><span class="pill teal">Loop 就绪</span></div>
+            <table>
+              <thead><tr><th>环节</th><th>自动化动作</th><th>本地文件</th></tr></thead>
+              <tbody>
+                <tr><td><strong>01 盯热点</strong></td><td>Cola 定时任务 + 浏览器接管抓热评</td><td><code>01_爆款选题池.md</code></td></tr>
+                <tr><td><strong>02 写人话</strong></td><td>去 AI 味 Skill + 喂入神评梗库</td><td><code>02_写稿与热梗素材库.md</code></td></tr>
+                <tr><td><strong>03 出视频</strong></td><td>SeedAudio 一轨配音 + 纯 HTML 封面</td><td><code>03_音画与HTML封面Skill.md</code></td></tr>
+                <tr><td><strong>04 看数据</strong></td><td>甩截图自动更新 DASHBOARD_DATA</td><td><code>04_数据复盘台账.md</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" id="tab-topics">
+        <div class="filter-bar">
+          <button class="filter-btn active" data-filter="all">全部方向</button>
+          <button class="filter-btn" data-filter="hot">🔥 高点击反差</button>
+          <button class="filter-btn" data-filter="tool">📦 高收藏工具</button>
+          <button class="filter-btn" data-filter="ba">✨ 前后对比</button>
+        </div>
+        <div class="grid-2" id="topic-list"></div>
+      </section>
+
+      <section class="panel" id="tab-stats">
+        <div class="card">
+          <div class="card-head">
+            <h3>五平台作品数据复盘表</h3>
+            <span class="pill orange">发完 24h 甩截图给 Cola 自动追加</span>
+          </div>
+          <table>
+            <thead>
+              <tr><th>发布日期</th><th>平台</th><th>作品标题</th><th>曝光/播放</th><th>CTR</th><th>藏赞比</th><th>2s跳出</th><th>复盘结论</th></tr>
+            </thead>
+            <tbody id="stats-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel" id="tab-playbook">
+        <div class="card">
+          <div class="card-head"><h3>已验证流量规律</h3><span class="pill teal">写稿前必读</span></div>
+          <div class="grid-3" id="rules-grid"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>评论区神评 &amp; 反差热梗库（点击复制）</h3><span class="pill orange">活人感弹药库</span></div>
+          <div class="grid-3" id="quotes-grid"></div>
+        </div>
+      </section>
+
+      <section class="panel" id="tab-memes">
+        <div class="card">
+          <div class="card-head"><h3>开场梗 &amp; 视觉素材包</h3><span class="pill orange">写稿时随时调取</span></div>
+          <div class="grid-3" id="memes-grid"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 唯一数据真源：Cola 每次更新看板只需替换此对象，严禁重写下方渲染代码
+    // =========================================================================
+    const DASHBOARD_DATA = {
+      updatedAt: "2026-12-17（起始模板）",
+      kpis: [
+        { label: "选题池待拍数", value: "3", unit: "条", note: "定时任务去重入池，告别拍脑袋", accent: false },
+        { label: "已复盘作品数", value: "0", unit: "篇", note: "发完 24h 甩截图给 Cola 自动入账", accent: true },
+        { label: "神评热梗储备", value: "3", unit: "条", note: "写稿前自动翻库挑开场药引", accent: false },
+        { label: "目标更新节奏", value: "2–3", unit: "条/周", note: "先跑通单条，再拉高频", accent: false }
+      ],
+      top3: [
+        { title: "① 热点借势：赛道新工具/新变化 24h 反套路实测", tag: "高点击反差", desc: "不念参数表，前 2 秒甩真实奇观或痛点反差，收尾给一键直用路径。" },
+        { title: "② 工具清单：你最常用的 5 个模板/Skill 直接抄", tag: "高收藏工具", desc: "明确数字 + 可带走资源，专拉藏赞比与精准粉丝。" },
+        { title: "③ 前后对比：把一个糟心现状 3 步改成高级版", tag: "前后对比", desc: "左右撕屏肉眼可见，零门槛看懂、最易引发评论区追问。" }
+      ],
+      topics: [
+        { cat: "hot", title: "新模型/新工具刚发别急着吹：3 个真实场景实测打假", tag: "高点击反差", why: "先抑后扬的情绪反差，2s 跳出率最低。", how: "换成你所在赛道本周最火的新工具或新规。" },
+        { cat: "tool", title: "别再硬背提示词了！这 N 个现成模板直接拖走", tag: "高收藏工具", why: "帮观众省脑子，收藏往往反超点赞。", how: "把你常用的清单、HTML 模板或 Skill 打包。" },
+        { cat: "ba", title: "2 句话，把一股 AI 味的丑排版改成杂志级", tag: "前后对比", why: "直观审美跃迁，路人 1 秒看懂强在哪。", how: "改网页、改简历、改 PPT、改海报都通用。" }
+      ],
+      works: [
+        { date: "YYYY-MM-DD", platform: "小红书（示例）", title: "发布第一条后把后台截图甩给 Cola 自动替换此行", metricLabel: "--", ctr: "--%", favLike: "--%", bounce2s: "-", verdict: "CTR 低改 180px 封面，藏赞比低补可带走工具" }
+      ],
+      rules: [
+        { title: "① 反差悬念拉点击（CTR）", desc: "「XX 测试」太平淡；换成强对抗或反常识质问，点击率显著更高。" },
+        { title: "② 可抄工具拉收藏（藏赞比）", desc: "纯炫技看完就划走；把提示词/模板/Skill 递到嘴边，藏赞比轻松破百。" },
+        { title: "③ 评论区是最好的选题库", desc: "高赞评论里大家吐槽最狠的那句话，直接拿来当下一期前 3 秒开头。" }
+      ],
+      quotes: [
+        { text: "「连喊两周全体起立腿都站麻了，今天总算全体坐下。」", usage: "高频热点反套路开场" },
+        { text: "「前两天我也翻车了，出来像一锅煮坨的面条——改了这一步瞬间顺眼。」", usage: "中段真实踩坑反转" },
+        { text: "「规则不用背，直接把名字搜出来拖进 Cola 就行。」", usage: "结尾卸压力干脆收口" }
+      ],
+      memes: [
+        { title: "全体坐下！", sub: "起立两周腿都站麻了", bg: "#161514", fg: "#F88F38", name: "反套路开场卡", use: "专治高频热点审美疲劳" },
+        { title: "吹一天了<br>到底行不行？", sub: "", bg: "#FEF2F2", fg: "#B91C1C", name: "实测打假质问卡", use: "先抑后扬拉满完播" },
+        { title: "别背词了<br>直接抄走", sub: "", bg: "#FFF7ED", fg: "#EA580C", name: "白嫖资源卡", use: "打包工具/模板拉爆收藏" }
+      ]
+    };
+
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+
+    function renderAll(filter = 'all') {
+      document.getElementById('updated-pill').textContent = '更新 · ' + DASHBOARD_DATA.updatedAt;
+      document.getElementById('badge-topics').textContent = DASHBOARD_DATA.topics.length;
+      document.getElementById('badge-stats').textContent = DASHBOARD_DATA.works.length;
+      document.getElementById('badge-playbook').textContent = DASHBOARD_DATA.rules.length + DASHBOARD_DATA.quotes.length;
+      document.getElementById('badge-memes').textContent = DASHBOARD_DATA.memes.length;
+
+      document.getElementById('overview-kpis').innerHTML = DASHBOARD_DATA.kpis.map(k => `
+        <div class="kpi">
+          <div class="kpi-l">${esc(k.label)}</div>
+          <div class="kpi-v ${k.accent ? 'orange' : ''}">${esc(k.value)}<span style="font-size:14px;font-weight:600;margin-left:4px">${esc(k.unit)}</span></div>
+          <div class="kpi-s">${esc(k.note)}</div>
+        </div>`).join('');
+
+      document.getElementById('overview-top3').innerHTML = DASHBOARD_DATA.top3.map(t => `
+        <div class="topic-item">
+          <div class="topic-top"><span class="topic-title">${esc(t.title)}</span><span class="pill orange">${esc(t.tag)}</span></div>
+          <div class="topic-desc">${esc(t.desc)}</div>
+        </div>`).join('');
+
+      document.getElementById('topic-list').innerHTML = DASHBOARD_DATA.topics
+        .filter(t => filter === 'all' || t.cat === filter)
+        .map(t => `
+          <div class="topic-item">
+            <div class="topic-top"><span class="topic-title">${esc(t.title)}</span><span class="pill ${t.cat==='hot'?'orange':t.cat==='tool'?'teal':''}">${esc(t.tag)}</span></div>
+            <div class="topic-desc"><strong>为什么能爆：</strong>${esc(t.why)}</div>
+            <div class="topic-desc"><strong>怎么套进赛道：</strong>${esc(t.how)}</div>
+          </div>`).join('');
+
+      document.getElementById('stats-tbody').innerHTML = DASHBOARD_DATA.works.map(w => `
+        <tr>
+          <td><code>${esc(w.date)}</code></td>
+          <td><strong>${esc(w.platform)}</strong></td>
+          <td>${esc(w.title)}</td>
+          <td>${esc(w.metricLabel)}</td>
+          <td><strong>${esc(w.ctr)}</strong></td>
+          <td><span class="pill orange">${esc(w.favLike)}</span></td>
+          <td>${esc(w.bounce2s)}</td>
+          <td>${esc(w.verdict)}</td>
+        </tr>`).join('');
+
+      document.getElementById('rules-grid').innerHTML = DASHBOARD_DATA.rules.map(r => `
+        <div class="topic-item"><div class="topic-title">${esc(r.title)}</div><div class="topic-desc">${esc(r.desc)}</div></div>`).join('');
+
+      document.getElementById('quotes-grid').innerHTML = DASHBOARD_DATA.quotes.map(q => `
+        <div class="quote-card">
+          <div class="quote-text">${esc(q.text)}</div>
+          <div class="quote-meta"><span>${esc(q.usage)}</span><button class="copy-mini" data-copy>复制</button></div>
+        </div>`).join('');
+
+      document.getElementById('memes-grid').innerHTML = DASHBOARD_DATA.memes.map(m => `
+        <div class="meme-card">
+          <div class="meme-stage" style="background:${m.bg};color:${m.fg};font-size:23px">${m.title}${m.sub ? `<span style="font-size:13px;color:#fff;font-weight:500;margin-top:6px">${esc(m.sub)}</span>` : ''}</div>
+          <div class="meme-foot"><div class="meme-name">${esc(m.name)}</div><div class="meme-use">${esc(m.use)}</div></div>
+        </div>`).join('');
+
+      document.querySelectorAll('[data-copy]').forEach(btn => btn.addEventListener('click', async () => {
+        const text = btn.closest('.quote-card').querySelector('.quote-text').innerText.trim();
+        try { await navigator.clipboard.writeText(text); } catch {}
+        btn.textContent = '已复制 ✓';
+        setTimeout(() => btn.textContent = '复制', 1400);
+      }));
+    }
+
+    const TAB_META = {
+      overview: ['TAB 01 · EXECUTIVE OVERVIEW', '01 运营总览'],
+      topics:   ['TAB 02 · VIRAL TOPIC POOL', '02 爆款选题库'],
+      stats:    ['TAB 03 · PLATFORM METRICS TEMPLATE', '03 五平台数据模板'],
+      playbook: ['TAB 04 · PLAYBOOK & VIRAL QUOTES', '04 方法论与神评'],
+      memes:    ['TAB 05 · MEME & HOOK VAULT', '05 梗与素材包']
+    };
+    document.querySelectorAll('.nav-btn').forEach(btn => btn.addEventListener('click', () => {
+      const k = btn.dataset.tab;
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b === btn));
+      document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + k));
+      document.getElementById('top-kicker').textContent = TAB_META[k][0];
+      document.getElementById('top-title').textContent = TAB_META[k][1];
+    }));
+    document.querySelectorAll('.filter-btn').forEach(btn => btn.addEventListener('click', () => {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.toggle('active', b === btn));
+      renderAll(btn.dataset.filter);
+    }));
+
+    renderAll();
+  </script>
+</body>
+</html>
