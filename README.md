@@ -2,7 +2,7 @@
 
 > **在线演讲 PPT（持久更新）**：https://heran11011.github.io/cola-viral-video-loop/  
 > **脱敏 5-Tab 本地看板模板预览**：https://heran11011.github.io/cola-viral-video-loop/demo_dashboard.html  
-> **最新版独立 Skill 文件**：[`cola-viral-video-skill.md`](./cola-viral-video-skill.md)（v2.4.0）
+> **标准 Skill 入口**：[`SKILL.md`](./SKILL.md)（与 [`cola-viral-video-skill.md`](./cola-viral-video-skill.md) 同步，v2.4.0 · MIT License）
 
 这套开源包沉淀了用 **MeetCola** 跑通「**盯热点 → 写人话 → 出视频 → 看数据**」一人自媒体闭环的完整方法论与可执行 Skill，包含：
 
@@ -15,7 +15,7 @@
 
 ## 30 秒上手（拖进 Cola 直接用）
 
-1. 下载本仓库的 `index.html` 或 `cola-viral-video-skill.md`（或直接把本仓库链接丢给 Cola）。
+1. 在 **Cola Skill 中心** 搜索安装，或使用命令 `npx skills add heran11011/cola-viral-video-loop`，也可直接下载本仓库的 `SKILL.md` / `index.html` 拖进 Cola。
 2. 发送启动口令：
    > 请读取这份文件里内置的「Cola 爆款短视频 4 步闭环」Skill，先问我 3 个问题，帮我把工作台和本地数据看板搭起来，再带我跑出第一条脚本和 HTML 封面。
 3. 别 1:1 照抄任何人的路径——把你真正喜欢的题材、审美和账号数据装进来，让 Cola 陪你慢慢磨出自己的节奏。
